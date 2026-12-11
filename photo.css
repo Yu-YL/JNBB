@@ -1,0 +1,17 @@
+/* JNBB Photo only: warm, relaxed scrapbook, captions remain readable. */
+#photo .board-tools{align-items:center;justify-content:space-between;margin:0 auto 24px;padding:0 8px;max-width:1050px;flex-direction:row;}
+#photo .board-copy strong{font-size:10px;letter-spacing:.18em;color:var(--muted);font-weight:500}
+#photo .gallery{columns:3;column-gap:34px;max-width:1050px;padding:14px 12px 30px;margin:0 auto 35px}
+#photo .photo-wrapper{padding:9px 9px 12px;margin:0 0 30px;display:inline-block;border-radius:8px;transform:translateY(clamp(-4px,var(--drift-y,0px),4px)) rotate(clamp(-3deg,var(--rotate,0deg),3deg));}
+#photo .photo-wrapper::before{width:54px;height:15px;top:-6px;opacity:.60;transform:translateX(-50%) rotate(-3deg);}
+#photo .photo-wrapper img{border-radius:3px;}
+#photo .photo-wrapper .photo-caption{position:static;display:block;white-space:normal;overflow:visible;text-overflow:clip;text-align:center;margin:13px 4px 2px;padding:0;line-height:1.6;min-height:1.6em;font-size:13px;letter-spacing:.02em;overflow-wrap:anywhere;color:var(--muted);font-family:inherit;}
+#photo .photo-expand{top:17px;right:17px;bottom:auto;}
+#photo .photo-wrapper:hover,#photo .photo-wrapper:focus-visible{transform:translateY(-9px) rotate(0) scale(1.035);z-index:5;}
+#photo .photo-wrapper:hover img,#photo .photo-wrapper:focus-visible img{transform:none;}
+#photo .gallery.reshuffle .photo-wrapper{animation:jnbb-rescatter .38s ease both;animation-delay:calc(min(var(--i,0),12) * 20ms);}
+@keyframes jnbb-rescatter{from{opacity:.45;translate:0 10px}to{opacity:1;translate:0 0}}
+#lightbox .light-stage{bottom:120px;}
+#lightCaption{position:absolute;bottom:72px;left:12%;right:12%;margin:0;text-align:center;color:#f1dedc;font-size:15px;line-height:1.5;z-index:2;overflow-wrap:anywhere;pointer-events:none;}
+@media(max-width:750px){#photo .gallery{columns:2;column-gap:19px;padding:12px 6px 25px}#photo .photo-wrapper{margin-bottom:21px;padding:7px 7px 10px}#photo .photo-wrapper .photo-caption{font-size:12px;margin:10px 3px 1px}#photo .photo-wrapper::before{width:42px;height:13px}#photo .photo-expand{top:12px;right:12px}#lightCaption{font-size:13px;left:8%;right:8%}}
+@media(prefers-reduced-motion:reduce){#photo .gallery.reshuffle .photo-wrapper{animation:none!important}}
