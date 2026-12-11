@@ -1,0 +1,81 @@
+
+body {
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  font-size: 14px;
+  font-family: "Microsoft JhengHei", "PingFang TC", "微软雅黑", sans-serif;
+  color: #56484d;
+}
+a { color: inherit; font-size: 14px; }
+#main { width: 100%; }
+#wrap {
+  position: relative;
+  margin: 0 auto;
+  width: 1100px;
+  height: 680px;
+  margin-top: 10px;
+  overflow: hidden;
+  border-radius: 28px;
+  background:
+    radial-gradient(circle at 18% 18%, rgba(255,236,236,.92), transparent 27%),
+    radial-gradient(circle at 85% 16%, rgba(255,247,228,.88), transparent 24%),
+    linear-gradient(180deg, rgba(255,250,247,.95), rgba(249,241,238,.92));
+}
+#text {
+  width: 292px;
+  min-height: 420px;
+  left: 130px;
+  top: 74px;
+  position: absolute;
+  padding: 26px 28px 24px;
+  background: rgba(255,252,250,.62);
+  border: 1px solid rgba(192,152,158,.20);
+  border-radius: 26px;
+  box-shadow: 0 12px 40px rgba(120, 87, 91, .10);
+  backdrop-filter: blur(12px);
+}
+#code {
+  display: none;
+  font-size: 17px;
+  line-height: 1.72;
+  letter-spacing: .02em;
+}
+#clock-box {
+  position: absolute;
+  left: 70px;
+  top: 540px;
+  font-size: 28px;
+  display: none;
+  color: #6f5c61;
+  letter-spacing: .03em;
+}
+#clock-box a { font-size: 28px; text-decoration: none; }
+#clock { margin-left: 46px; }
+#clock .digit {
+  font-size: 72px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 400;
+  color: #7c6269;
+}
+#canvas { margin: 0 auto; width: 1100px; height: 680px; }
+#error { margin: 0 auto; text-align: center; margin-top: 60px; display: none; }
+.hand { cursor: pointer; }
+.say { margin-left: 5px; }
+.space { margin-right: 150px; }
+body.night #wrap {
+  background:
+    radial-gradient(circle at 18% 18%, rgba(106,68,86,.35), transparent 27%),
+    radial-gradient(circle at 85% 16%, rgba(123,102,146,.18), transparent 24%),
+    linear-gradient(180deg, rgba(41,38,48,.96), rgba(33,31,39,.95));
+}
+body.night #text {
+  background: rgba(36, 33, 43, .52);
+  border-color: rgba(214, 173, 184, .16);
+  box-shadow: 0 14px 42px rgba(0,0,0,.24);
+}
+@media screen and (max-width: 540px) {
+  #wrap { width: 100%; height: auto; }
+  #text { position: static; width: 100%; height: auto; margin-top: 20px; margin-bottom: 20px; }
+  #canvas { width: 100%; height: auto; }
+}
