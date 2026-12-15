@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="cloud.css">
     <link rel="stylesheet" href="photo.css">
+    <link rel="stylesheet" href="couple.css?v=5.2">
 
     <!-- PWA 手機 App 安裝設定 -->
     <link rel="manifest" href="manifest.webmanifest">
@@ -26,6 +27,7 @@
         <nav class="nav" aria-label="網站導覽">
             <button data-page="story">我們的故事</button>
             <button data-page="photo">Photo</button>
+            <button data-page="miss">想你了 ♡</button>
             <button data-page="guestbook">留言板</button>
         </nav>
         <button class="theme" id="theme" aria-label="切換日夜模式">☾</button>
@@ -73,6 +75,15 @@
                             <g id="treeFloat"></g>
                         </svg>
                         <button id="treeStart" type="button" class="tree-start" aria-label="點擊愛心開啟故事"><span aria-hidden="true">♥</span><small>Come Baby</small></button>
+                        <div class="v5-garden" id="gardenDock">
+                            <span class="v5-kicker" id="seasonLabel">OUR FOUR SEASONS</span>
+                            <h3>我們一起種下的愛情樹</h3>
+                            <p id="seasonLine"></p>
+                            <div class="v5-growth"><span id="waterCount">一起種下每一份心意</span><span id="growthCount">♡</span></div>
+                            <div class="v5-meter"><i id="growthBar"></i></div>
+                            <button class="v5-button v5-outline" id="waterButton" type="button">一起澆水 ♡</button>
+                            <p class="v5-note" id="waterStatus" role="status"></p>
+                        </div>
                     </div>
                 </div>
 
@@ -102,9 +113,37 @@
             <div class="gallery" id="gallery"></div>
         </section>
 
-        <!-- 03 / 留言簿 -->
+        <!-- 04 / 留言簿 -->
+        <!-- 03 / 專屬想念：與故事、相簿共用登入 -->
+        <section id="miss" class="page" hidden>
+            <div class="eyebrow">03 / A LITTLE CLOSER</div>
+            <h1 class="page-title">今天，想你了。</h1>
+            <p class="sub">即使不在彼此身邊，心也可以很近。</p>
+            <div class="v5-miss-card" id="missCard">
+                <div class="v5-topline"><span class="v5-kicker">ONLY FOR US</span><span id="coupleIdentity">YL ♡ JN</span></div>
+                <div class="v5-orbit" id="heartOrbit" aria-hidden="true"><span class="v5-orbit-line"></span><div class="v5-person"><span class="v5-heart" id="heartYL">♥</span><strong>YL</strong><small id="heartYLText">等待心意</small></div><span class="v5-infinity">∞</span><div class="v5-person"><span class="v5-heart" id="heartJN">♥</span><strong>JN</strong><small id="heartJNText">等待心意</small></div></div>
+                <h2 id="heartHeadline">兩顆心，同一份想念</h2>
+                <p id="heartDescription">把今天的一份想念，留給最重要的人。</p>
+                <form id="coupleLogin" class="v5-login">
+                    <label for="coupleRole">我是</label><select id="coupleRole"><option value="YL">YL</option><option value="JN">JN</option></select>
+                    <label for="couplePassword">四位數字 PIN（只需首次登入）</label>
+                    <input id="couplePassword" name="password" type="password" inputmode="numeric" autocomplete="current-password" minlength="4" maxlength="4" pattern="[0-9]{4}" required placeholder="輸入 4 位數字">
+                    <button class="v5-button" type="submit">進入我們的小世界 ♡</button>
+                    <small class="v5-note">此裝置會記住登入身分；請只在自己的手機使用。</small>
+                </form>
+                <div id="coupleMember" hidden>
+                    <button class="v5-button v5-send" id="sendHeart" type="button">想你了 ♡</button>
+                    <p class="v5-note">每次送出都是一份新的心意 · 兩次至少間隔 10 秒</p>
+                    <div class="v5-stats"><div><strong id="heartToday">0</strong><small>今日想念</small></div><div><strong id="heartMutual">0</strong><small>共同想念日</small></div><div><strong id="heartStreak">0</strong><small>連續共同想念日</small></div></div>
+                    <div class="v5-history"><div class="v5-topline"><span class="v5-kicker">LITTLE MOMENTS</span><span>近七天</span></div><div id="heartCalendar" class="v5-calendar"></div><div class="v5-topline"><span class="v5-kicker">RECENT HEARTBEATS</span><span>UTC+8</span></div><div id="heartHistory"></div></div>
+                    <button class="v5-logout" id="coupleLogout" type="button">登出此裝置</button>
+                </div>
+                <p id="coupleStatus" class="v5-note" role="status"></p>
+            </div>
+        </section>
+
         <section id="guestbook" class="page guest" hidden>
-            <div class="eyebrow">03 / LITTLE LETTERS</div>
+            <div class="eyebrow">04 / LITTLE LETTERS</div>
             <h1 class="page-title">我們的留言簿</h1>
             <p class="sub">把想說的話，留在我們的時光裡。</p>
 
@@ -165,7 +204,7 @@
     </div>
 
     <!-- 全站音樂播放器 -->
-    <div class="mini-player" id="player" aria-label="全站音樂播放器">
+    <div class="mini-player compact" id="player" aria-label="全站音樂播放器">
         <img id="coverImg" src="photo/5.jpg" alt="歌曲封面">
         <div class="track-text">
             <div class="player-label">OUR SOUNDTRACK</div>
@@ -177,7 +216,7 @@
             <button id="playPauseBtn" aria-label="播放">▶</button>
             <button id="next" aria-label="下一首">⏭</button>
         </div>
-        <button id="minimizePlayer" aria-label="收合播放器" title="收合播放器">⌄</button>
+        <button id="minimizePlayer" aria-label="展開播放器" title="展開播放器" aria-expanded="false" aria-controls="player">⌃</button>
         <button class="queue-btn" id="queueToggle" aria-label="歌單" aria-expanded="false">☷</button>
         <input aria-label="音樂播放進度" type="range" id="seekBar" value="0" max="100" step="0.1">
     </div>
@@ -199,8 +238,9 @@
     <script src="playlist.js"></script>
     <script src="photos.js"></script>
     <script src="gallery.js"></script>
-    <script src="app.js"></script>
-    <script src="story.js"></script>
+    <script src="app.js?v=5.2"></script>
+    <script src="story.js?v=5.1"></script>
     <script src="cloud.js?v=2"></script>
+    <script src="couple.js?v=5.1"></script>
 </body>
 </html>

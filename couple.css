@@ -1,0 +1,366 @@
+/* V5: scoped styles, original gallery/player styles remain in place. */
+.v5-kicker {
+    font-size: 10px;
+    letter-spacing: .17em;
+    color: var(--accent);
+    font-weight: 650;
+}
+.v5-note {
+    font-size: 12px;
+    line-height: 1.7;
+    color: var(--muted);
+    margin: 8px 0;
+}
+.v5-note[data-error=true] {
+    color: #b95562;
+}
+.v5-button {
+    border: 1px solid transparent;
+    border-radius: 999px;
+    background: #a97883;
+    color: white;
+    padding: 12px 24px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    min-height: 44px;
+    transition: transform .2s,opacity .2s;
+}
+.v5-button:hover {
+    transform: translateY(-1px);
+}
+.v5-button:disabled {
+    opacity: .55;
+    cursor: default;
+    transform: none;
+}
+.v5-outline {
+    background: var(--soft);
+    color: var(--accent);
+    border-color: var(--line);
+}
+.v5-garden {
+    text-align: center;
+    max-width: 350px;
+    margin: -4px auto 10px;
+    padding: 0 12px;
+}
+.v5-garden h3 {
+    font-family: Georgia,"Noto Serif TC",serif;
+    font-size: 20px;
+    font-weight: 500;
+    margin: 7px 0;
+    color: var(--ink);
+}
+.v5-garden>p:not(.v5-note) {
+    color: var(--muted);
+    font-size: 12px;
+    margin: 8px 0 16px;
+}
+.v5-growth {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 11px;
+    color: var(--muted);
+}
+.v5-meter {
+    height: 5px;
+    border-radius: 99px;
+    background: var(--soft);
+    overflow: hidden;
+    margin: 7px 0 14px;
+    border: 1px solid var(--line);
+}
+.v5-meter i {
+    display: block;
+    height: 100%;
+    background: var(--season-color,#a97883);
+    transition: width .7s;
+    border-radius: 99px;
+}
+.v5-miss-card {
+    max-width: 720px;
+    margin: 0 auto 24px;
+    padding: 30px 44px;
+    border: 1px solid var(--line);
+    border-radius: 28px;
+    background: var(--bg);
+    text-align: center;
+    box-shadow: 0 15px 60px #926b7610;
+}
+.v5-topline {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    align-items: center;
+    font-size: 11px;
+    color: var(--muted);
+    text-align: left;
+}
+.v5-orbit {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(18px,7vw,68px);
+    min-height: 215px;
+    margin: 16px auto 0;
+    max-width: 510px;
+}
+.v5-orbit-line {
+    position: absolute;
+    z-index: -1;
+    width: 94%;
+    height: 150px;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    transform: rotate(-8deg);
+    background: radial-gradient(ellipse at center,#d6a6b61c,transparent 72%);
+}
+.v5-person {
+    display: grid;
+    justify-items: center;
+    gap: 5px;
+    min-width: 90px;
+}
+.v5-heart {
+    display: block;
+    font: normal 100px/.95 Georgia,serif;
+    color: var(--line);
+    filter: drop-shadow(0 8px 12px #b4838c25);
+    transition: color .4s,filter .4s,transform .4s;
+}
+.v5-heart.lit {
+    color: #bd8194;
+    filter: drop-shadow(0 0 19px #d9a0b6aa);
+}
+.v5-person strong {
+    font: 500 18px Georgia,serif;
+    color: var(--accent);
+}
+.v5-person small {
+    font-size: 11px;
+    color: var(--muted);
+}
+.v5-infinity {
+    font: 34px Georgia,serif;
+    color: var(--muted);
+}
+.v5-orbit.mutual .v5-infinity {
+    color: #c08192;
+}
+.v5-orbit.magic .v5-heart {
+    animation: v5pulse 1.2s ease-in-out 3;
+}
+.v5-orbit.magic .v5-orbit-line {
+    box-shadow: 0 0 40px #dbb0c055;
+}
+.v5-miss-card h2 {
+    font: 500 clamp(20px,4vw,27px) Georgia,"Noto Serif TC",serif;
+    color: var(--ink);
+    margin: 0 0 10px;
+}
+.v5-miss-card #heartDescription {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.8;
+    margin: 0 0 20px;
+}
+.v5-login {
+    max-width: 330px;
+    margin: 0 auto;
+    display: grid;
+    gap: 8px;
+    text-align: left;
+}
+.v5-login label {
+    font-size: 12px;
+    color: var(--muted);
+}
+.v5-login select,.v5-login input {
+    width: 100%;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--panel);
+    color: var(--ink);
+    padding: 12px;
+    font: inherit;
+    font-size: 16px;
+}
+.v5-login button {
+    margin-top: 8px;
+}
+.v5-login small {
+    text-align: center;
+}
+.v5-send {
+    font-size: 16px;
+    min-width: 200px;
+    box-shadow: 0 8px 24px #a978832e;
+}
+.v5-stats {
+    display: grid;
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    gap: 8px;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    margin: 23px 0;
+    padding: 18px 0;
+}
+.v5-stats strong {
+    display: block;
+    font: 500 31px Georgia,serif;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+}
+.v5-stats small {
+    font-size: 11px;
+    color: var(--muted);
+}
+.v5-history {
+    text-align: left;
+}
+.v5-calendar {
+    display: grid;
+    grid-template-columns: repeat(7,minmax(0,1fr));
+    gap: 5px;
+    margin: 12px 0 24px;
+}
+.v5-day {
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+    border-radius: 12px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    padding: 9px 0;
+    color: var(--muted);
+    font-size: 10px;
+}
+.v5-day b {
+    font-size: 19px;
+    line-height: 1;
+    color: var(--line);
+}
+.v5-day.one b {
+    color: #c7a4af;
+}
+.v5-day.both b {
+    color: #b9788e;
+}
+.v5-day.today {
+    outline: 1px solid #b9788e;
+}
+.v5-event {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    border-bottom: 1px solid var(--line);
+    padding: 11px 0;
+    font-size: 12px;
+    color: var(--ink);
+}
+.v5-event time {
+    color: var(--muted);
+    font-size: 11px;
+    white-space: nowrap;
+}
+.v5-logout {
+    background: transparent;
+    border: 0;
+    color: var(--muted);
+    text-decoration: underline;
+    margin: 18px 0 0;
+    font-size: 12px;
+}
+.v5-miss-card [hidden] {
+    display: none!important;
+}
+@keyframes v5pulse {
+    50% {
+        transform: scale(1.15);
+        filter: drop-shadow(0 0 25px #e2adbc);
+    }
+}
+@media(max-width:700px) {
+    #storyFrame {
+        display: flex;
+        flex-direction: column;
+    }
+    #storyFrame .story-clock {
+        order: -1;
+        border-top: 0;
+        border-bottom: 1px solid var(--line);
+        padding: 6px 0 20px;
+        margin: 0 0 10px;
+    }
+    .v5-miss-card {
+        padding: 22px 18px;
+        border-radius: 23px;
+    }
+    .v5-orbit {
+        min-height: 184px;
+        gap: 18px;
+    }
+    .v5-heart {
+        font-size: 76px;
+    }
+    .v5-person {
+        min-width: 72px;
+    }
+    .v5-orbit-line {
+        height: 122px;
+    }
+    .v5-garden {
+        margin-top: -6px;
+    }
+    .nav {
+        gap: 3px!important;
+    }
+    .nav button {
+        padding: 8px 10px!important;
+        font-size: 12px!important;
+        white-space: nowrap;
+    }
+    .v5-stats small {
+        font-size: 10px;
+    }
+    .v5-stats strong {
+        font-size: 27px;
+    }
+}
+@media(prefers-reduced-motion:reduce) {
+    .v5-orbit.magic .v5-heart {
+        animation: none;
+    }
+    .v5-button,.v5-heart,.v5-meter i {
+        transition: none;
+    }
+}
+/* 預設收合的音樂播放器：保留封面、歌曲、播放鍵與展開鍵。 */
+#player.compact {
+    width: min(280px, calc(100vw - 24px));
+    max-width: calc(100vw - 24px);
+    grid-template-columns: 44px minmax(0, 1fr) 29px 24px;
+    gap: 8px;
+    padding: 10px 13px;
+    box-sizing: border-box;
+}
+#player.compact #coverImg {
+    width: 44px;
+    height: 44px;
+}
+#player.compact .track-text {
+    min-width: 0;
+}
+#player.compact #currentSong {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+#player.compact #prev, #player.compact #next, #player.compact #seekBar, #player.compact #queueToggle {
+    display: none;
+}
