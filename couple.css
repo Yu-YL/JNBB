@@ -364,3 +364,46 @@
 #player.compact #prev, #player.compact #next, #player.compact #seekBar, #player.compact #queueToggle {
     display: none;
 }
+
+
+/* V5.4 — 想念頁愛心、原地登入與早晨提醒；愛情樹維持 V5.2。 */
+.v5-heart {
+    width: clamp(76px, 13vw, 116px);
+    height: auto;
+    aspect-ratio: 100 / 88;
+    line-height: 1;
+}
+.v5-heart svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+}
+.v53-dialog {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    width: min(410px, calc(100vw - 34px));
+    max-height: calc(100dvh - 32px);
+    overflow: auto;
+    box-sizing: border-box;
+    background: var(--bg);
+    color: var(--ink);
+    padding: 30px 25px 22px;
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    text-align: center;
+    box-shadow: 0 20px 90px #38242b30;
+}
+.v53-dialog::backdrop { background: #241b25a0; backdrop-filter: blur(5px); }
+.v53-dialog h2 { font: 500 22px/1.5 Georgia, "Noto Serif TC", serif; margin: 10px 0; }
+.v53-dialog .v5-login { margin-top: 20px; }
+.v53-close { position: absolute; right: 10px; top: 8px; border: 0; background: transparent; color: var(--muted); font-size: 26px; width: 40px; height: 40px; cursor: pointer; }
+.v53-reminder { margin-top: 8px; border-top: 1px solid var(--line); padding-top: 9px; }
+.v53-text-button { border: 0; background: transparent; color: var(--accent); font-size: 12px; min-height: 36px; cursor: pointer; padding: 6px 8px; }
+.v53-text-button:disabled { opacity: .55; cursor: default; }
+#reminderPanel[hidden], #reminderTest[hidden], #missLoginButton[hidden] { display: none !important; }
+@media (max-width: 700px) {
+    .v5-heart { width: 82px; }
+    .v5-orbit { min-height: 174px; }
+}

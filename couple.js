@@ -2,6 +2,7 @@
 (() => {
     const $ = id => document.getElementById(id), API = 'https://jnbb-api.yu-yl-19970805.workers.dev/couple/', KEY = 'jnbb-v5-couple-token';
     let token = '', state = null, busy = false, syncing = false, epoch = 0, lastMagic = '', cooldown = 0;
+    let loginSource = 'miss';
     try {
         token = localStorage.getItem(KEY) || '';
     }
@@ -9,6 +10,7 @@
     }
     const dateFmt = new Intl.DateTimeFormat('zh-TW', { timeZone: 'Asia/Taipei', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false });
     function save(t) {
+        if (token !== t) { reminderOwner = ''; reminderConfig = null; }
         token = t;
         try {
             if (t)
@@ -55,7 +57,8 @@
     function render(s) {
         state = s;
         const member = !!s;
-        $('coupleLogin').hidden = member;
+        $('missLoginButton').hidden = member;
+        $('reminderPanel').hidden = !member;
         $('coupleMember').hidden = !member;
         $('coupleIdentity').textContent = member ? 'Hi, ' + s.person + ' ♡' : 'YL ♡ JN';
         for (const p of ['YL', 'JN']) {
@@ -139,6 +142,7 @@
             if (e === epoch && !busy) {
                 render(s);
                 note('coupleStatus', '已同步 · UTC+8');
+                refreshReminder();
             }
         }
         catch (err) {
@@ -149,6 +153,20 @@
             syncing = false;
         }
     }
+    function openLogin(source) {
+        loginSource = source;
+        $('coupleDialogHint').textContent = source === 'garden'
+            ? '登入後就能為我們的愛情樹澆水，不必離開這個頁面。'
+            : '只需登入一次，就能送出想念。';
+        note('coupleDialogStatus', '');
+        if (!$('coupleDialog').open) $('coupleDialog').showModal();
+        $('couplePassword').focus();
+    }
+    $('missLoginButton').onclick = () => openLogin('miss');
+    $('coupleDialogClose').onclick = () => {
+        if (!busy) $('coupleDialog').close();
+    };
+    $('coupleDialog').addEventListener('cancel', e => { if (busy) e.preventDefault(); });
     $('coupleLogin').onsubmit = async (e) => {
         e.preventDefault();
         if (busy)
@@ -160,16 +178,19 @@
         const pw = $('couplePassword');
         try {
             if (!/^[0-9]{4}$/.test(pw.value)) {
-                note('coupleStatus', '請輸入四位數字 PIN。', true);
+                note('coupleDialogStatus', '請輸入四位數字 PIN。', true);
                 return;
             }
             const d = await call('login', { person: $('coupleRole').value, password: pw.value });
             save(d.token);
             render(d.state);
-            note('coupleStatus', '登入成功 ♡ 此手機將記住你的身分。');
+            $('coupleDialog').close();
+            note(loginSource === 'garden' ? 'waterStatus' : 'coupleStatus', '登入成功 ♡ 此裝置已記住你的身分。');
+            if (loginSource === 'garden') window.JNBBGarden?.open();
+            refreshReminder();
         }
         catch (err) {
-            fail(err, 'coupleStatus');
+            fail(err, 'coupleDialogStatus');
         }
         finally {
             pw.value = '';
@@ -207,8 +228,7 @@
     }
     $('waterButton').onclick = () => {
         if (!state) {
-            window.showLovePage('miss');
-            $('coupleRole').focus();
+            openLogin('garden');
             return;
         }
         window.JNBBGarden?.open();
@@ -223,6 +243,8 @@
         try {
             await call('logout', {});
             save('');
+            reminderOwner = '';
+            reminderConfig = null;
             render(null);
             note('coupleStatus', '已登出此裝置。');
         }
@@ -237,6 +259,100 @@
                 render(state);
         }
     };
+    // Web Push is optional: the story works even before its backend is installed.
+    let reminderConfig = null, reminderOwner = '', reminderBusy = false;
+    async function refreshReminder(force = false) {
+        if (!state || !token || reminderBusy) return;
+        if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
+            note('reminderStatus', '此瀏覽器不支援推播；iPhone 請從主畫面 App 開啟。');
+            $('reminderToggle').disabled = true;
+            return;
+        }
+        if (!force && reminderOwner === state.person) return;
+        const owner = state.person;
+        reminderBusy = true;
+        try {
+            const config = await call('push/config');
+            if (state?.person !== owner) return;
+            const reg = await navigator.serviceWorker.getRegistration();
+            if (!reg?.active) throw Error('not_ready');
+            const sub = await reg.pushManager.getSubscription();
+            if (state?.person !== owner) return;
+            reminderConfig = { ...config, reg };
+            reminderOwner = owner;
+            // Server must confirm this device is registered to the current session.
+            let enabled = false;
+            if (sub) {
+                const result = await call('push/status', { endpoint: sub.endpoint });
+                enabled = !!result.enabled;
+            }
+            if (state?.person !== owner) return;
+            $('reminderToggle').textContent = enabled ? '✓ 每天早上 10:00 提醒已開啟 · 點此關閉' : '♧ 開啟每天早上 10:00 澆水提醒';
+            $('reminderToggle').dataset.enabled = String(enabled);
+            $('reminderTest').hidden = !enabled;
+            note('reminderStatus', enabled ? '每天早上 10:00 · 尚未澆水才提醒（UTC+8）' : '只需授權一次，App 關閉也能提醒。');
+        } catch {
+            reminderConfig = null;
+            reminderOwner = '';
+            note('reminderStatus', '提醒服務尚未啟用，或網路尚未連線。');
+        } finally { reminderBusy = false; }
+    }
+    function decodeKey(s) {
+        const raw = atob(s.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4-s.length%4)%4));
+        return Uint8Array.from(raw, c => c.charCodeAt(0));
+    }
+    $('reminderToggle').onclick = async () => {
+        if (!state || !token || reminderBusy) return;
+        if (!reminderConfig) {
+            await refreshReminder(true);
+            return;
+        }
+        const button = $('reminderToggle');
+        let failed = false;
+        reminderBusy = true;
+        button.disabled = true;
+        try {
+            const { reg, public_key } = reminderConfig;
+            if (button.dataset.enabled === 'true') {
+                const sub = await reg.pushManager.getSubscription();
+                if (sub) {
+                    await call('push/unsubscribe', { endpoint: sub.endpoint });
+                    await sub.unsubscribe();
+                }
+            } else {
+                // Permission request is triggered directly by the user's click.
+                const permission = await Notification.requestPermission();
+                if (permission !== 'granted') throw Error('請在手機系統設定允許 JNBB 通知。');
+                const sub = await reg.pushManager.getSubscription() || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: decodeKey(public_key) });
+                await call('push/subscribe', { subscription: sub.toJSON() });
+            }
+        } catch (e) {
+            failed = true;
+            note('reminderStatus', e.code ? e.message : '無法完成通知設定：' + e.message, true);
+        } finally {
+            reminderBusy = false;
+            button.disabled = false;
+        }
+        if (!failed) await refreshReminder(true);
+    };
+    $('reminderTest').onclick = async () => {
+        if (!reminderConfig || reminderBusy) return;
+        reminderBusy = true;
+        try {
+            const sub = await reminderConfig.reg.pushManager.getSubscription();
+            if (!sub) throw Error('no subscription');
+            await call('push/test', { endpoint: sub.endpoint });
+            note('reminderStatus', '已向手機推播服務送出測試。');
+        } catch { note('reminderStatus', '測試通知未能送出，請稍後再試。', true); }
+        finally { reminderBusy = false; }
+    };
+    navigator.serviceWorker?.addEventListener('message', e => {
+        if (e.data?.type === 'JNBB_GARDEN') {
+            window.showLovePage('story');
+            window.JNBBGarden?.open();
+            $('gardenDock').scrollIntoView({ block: 'center', behavior: 'smooth' });
+        }
+    });
     render(null);
     sync();
     setInterval(sync, 20000);
@@ -253,6 +369,7 @@
     window.addEventListener('storage', e => {
         if (e.key === KEY) {
             epoch++;
+            reminderOwner = ''; reminderConfig = null;
             token = e.newValue || '';
             render(null);
             sync();

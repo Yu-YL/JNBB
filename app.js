@@ -148,7 +148,7 @@ document.addEventListener('keydown', e => {
         resumeOnGesture(e);
 }, true);
 // Only views change. The single audio element is never removed or reloaded by navigation.
-const pages = ['story', 'photo', 'miss', 'guestbook'];
+const pages = ['story', 'miss', 'photo', 'guestbook'];
 function showPage(page, writeHash = true) {
     if (!pages.includes(page))
         page = 'story';

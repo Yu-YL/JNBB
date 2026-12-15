@@ -9,7 +9,7 @@
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="cloud.css">
     <link rel="stylesheet" href="photo.css">
-    <link rel="stylesheet" href="couple.css?v=5.2">
+    <link rel="stylesheet" href="couple.css?v=5.4">
 
     <!-- PWA 手機 App 安裝設定 -->
     <link rel="manifest" href="manifest.webmanifest">
@@ -26,8 +26,8 @@
         <div class="brand">YL <span>♡</span> JN<small>OUR LITTLE WORLD</small></div>
         <nav class="nav" aria-label="網站導覽">
             <button data-page="story">我們的故事</button>
-            <button data-page="photo">Photo</button>
             <button data-page="miss">想你了 ♡</button>
+            <button data-page="photo">Photo</button>
             <button data-page="guestbook">留言板</button>
         </nav>
         <button class="theme" id="theme" aria-label="切換日夜模式">☾</button>
@@ -83,6 +83,11 @@
                             <div class="v5-meter"><i id="growthBar"></i></div>
                             <button class="v5-button v5-outline" id="waterButton" type="button">一起澆水 ♡</button>
                             <p class="v5-note" id="waterStatus" role="status"></p>
+                            <div class="v53-reminder" id="reminderPanel" hidden>
+                                <button class="v53-text-button" id="reminderToggle" type="button">♧ 每天早上 10:00 澆水提醒</button>
+                                <button class="v53-text-button" id="reminderTest" type="button" hidden>測試通知</button>
+                                <p class="v5-note" id="reminderStatus" role="status"></p>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -101,36 +106,17 @@
             </div>
         </section>
 
-        <!-- 02 / 時光相簿 -->
-        <section id="photo" class="page" hidden>
-            <div class="eyebrow">02 / OUR MEMORIES</div>
-            <h1 class="page-title">時光相簿</h1>
-            <p class="sub">喜歡妳，也喜歡有妳的每一個瞬間。</p>
-            <div class="board-tools">
-                <div class="board-copy"><strong>OUR LITTLE MOMENTS</strong><span>點開照片，重溫那一刻。</span></div>
-                <button class="scatter-btn" id="shuffleGallery" type="button">重新散落 ♡</button>
-            </div>
-            <div class="gallery" id="gallery"></div>
-        </section>
-
-        <!-- 04 / 留言簿 -->
-        <!-- 03 / 專屬想念：與故事、相簿共用登入 -->
+        <!-- 02 / 專屬想念：與故事、相簿共用登入 -->
         <section id="miss" class="page" hidden>
-            <div class="eyebrow">03 / A LITTLE CLOSER</div>
+            <div class="eyebrow">02 / A LITTLE CLOSER</div>
             <h1 class="page-title">今天，想你了。</h1>
             <p class="sub">即使不在彼此身邊，心也可以很近。</p>
             <div class="v5-miss-card" id="missCard">
                 <div class="v5-topline"><span class="v5-kicker">ONLY FOR US</span><span id="coupleIdentity">YL ♡ JN</span></div>
-                <div class="v5-orbit" id="heartOrbit" aria-hidden="true"><span class="v5-orbit-line"></span><div class="v5-person"><span class="v5-heart" id="heartYL">♥</span><strong>YL</strong><small id="heartYLText">等待心意</small></div><span class="v5-infinity">∞</span><div class="v5-person"><span class="v5-heart" id="heartJN">♥</span><strong>JN</strong><small id="heartJNText">等待心意</small></div></div>
+                <div class="v5-orbit" id="heartOrbit" aria-hidden="true"><span class="v5-orbit-line"></span><div class="v5-person"><span class="v5-heart" id="heartYL"><svg viewBox="0 0 100 88" aria-hidden="true"><path fill="currentColor" d="M50 82 C41 73 5 48 5 27 C5 2 34 -5 50 17 C66 -5 95 2 95 27 C95 48 59 73 50 82Z"/></svg></span><strong>YL</strong><small id="heartYLText">等待心意</small></div><span class="v5-infinity">∞</span><div class="v5-person"><span class="v5-heart" id="heartJN"><svg viewBox="0 0 100 88" aria-hidden="true"><path fill="currentColor" d="M50 82 C41 73 5 48 5 27 C5 2 34 -5 50 17 C66 -5 95 2 95 27 C95 48 59 73 50 82Z"/></svg></span><strong>JN</strong><small id="heartJNText">等待心意</small></div></div>
                 <h2 id="heartHeadline">兩顆心，同一份想念</h2>
                 <p id="heartDescription">把今天的一份想念，留給最重要的人。</p>
-                <form id="coupleLogin" class="v5-login">
-                    <label for="coupleRole">我是</label><select id="coupleRole"><option value="YL">YL</option><option value="JN">JN</option></select>
-                    <label for="couplePassword">四位數字 PIN（只需首次登入）</label>
-                    <input id="couplePassword" name="password" type="password" inputmode="numeric" autocomplete="current-password" minlength="4" maxlength="4" pattern="[0-9]{4}" required placeholder="輸入 4 位數字">
-                    <button class="v5-button" type="submit">進入我們的小世界 ♡</button>
-                    <small class="v5-note">此裝置會記住登入身分；請只在自己的手機使用。</small>
-                </form>
+                <button class="v5-button" id="missLoginButton" type="button">登入，送出一份想念 ♡</button>
                 <div id="coupleMember" hidden>
                     <button class="v5-button v5-send" id="sendHeart" type="button">想你了 ♡</button>
                     <p class="v5-note">每次送出都是一份新的心意 · 兩次至少間隔 10 秒</p>
@@ -142,6 +128,19 @@
             </div>
         </section>
 
+        <!-- 03 / 時光相簿 -->
+        <section id="photo" class="page" hidden>
+            <div class="eyebrow">03 / OUR MEMORIES</div>
+            <h1 class="page-title">時光相簿</h1>
+            <p class="sub">喜歡妳，也喜歡有妳的每一個瞬間。</p>
+            <div class="board-tools">
+                <div class="board-copy"><strong>OUR LITTLE MOMENTS</strong><span>點開照片，重溫那一刻。</span></div>
+                <button class="scatter-btn" id="shuffleGallery" type="button">重新散落 ♡</button>
+            </div>
+            <div class="gallery" id="gallery"></div>
+        </section>
+
+        <!-- 04 / 留言簿 -->
         <section id="guestbook" class="page guest" hidden>
             <div class="eyebrow">04 / LITTLE LETTERS</div>
             <h1 class="page-title">我們的留言簿</h1>
@@ -235,12 +234,34 @@
     <div class="credit">for JN, with love · YL</div>
 
     <!-- 網站功能程式：保留原本載入順序 -->
+    <!-- 專屬登入：故事頁、想念頁共用，不切換頁面 -->
+    <dialog id="coupleDialog" class="v53-dialog" aria-labelledby="coupleDialogTitle">
+        <button id="coupleDialogClose" type="button" class="v53-close" aria-label="關閉登入">×</button>
+        <span class="v5-kicker">ONLY FOR US</span>
+        <h2 id="coupleDialogTitle">歡迎回到我們的小世界 ♡</h2>
+        <p id="coupleDialogHint" class="v5-note">只要登入一次，就能記住你的身分。</p>
+        <form id="coupleLogin" class="v5-login">
+            <label for="coupleRole">我是</label>
+            <select id="coupleRole">
+                <option value="YL">YL</option>
+                <option value="JN">JN</option>
+            </select>
+            <label for="couplePassword">四位數字 PIN（只需首次登入）</label>
+            <input id="couplePassword" name="password" type="password"
+                inputmode="numeric" autocomplete="current-password" minlength="4"
+                maxlength="4" pattern="[0-9]{4}" required placeholder="輸入 4 位數字">
+            <button class="v5-button" type="submit">進入我們的小世界 ♡</button>
+            <small class="v5-note">此裝置會記住登入身分；請只在自己的手機使用。</small>
+        </form>
+        <p id="coupleDialogStatus" class="v5-note" role="status"></p>
+    </dialog>
+
     <script src="playlist.js"></script>
     <script src="photos.js"></script>
     <script src="gallery.js"></script>
-    <script src="app.js?v=5.2"></script>
-    <script src="story.js?v=5.1"></script>
+    <script src="app.js?v=5.4"></script>
+    <script src="story.js?v=5.4"></script>
     <script src="cloud.js?v=2"></script>
-    <script src="couple.js?v=5.1"></script>
+    <script src="couple.js?v=5.4"></script>
 </body>
 </html>
