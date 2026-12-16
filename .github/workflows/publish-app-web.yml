@@ -1,0 +1,49 @@
+name: Publish YL-JN App content
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+    paths:
+      - '*.html'
+      - '*.css'
+      - '*.js'
+      - 'photo/**'
+      - 'music/**'
+      - 'app-premium/**'
+      - '.github/workflows/publish-app-web.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: yljn-app-content
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Prepare App-only web bundle
+        run: |
+          python3 app-premium/build_web.py . "$RUNNER_TEMP/yljn-web" --version "$GITHUB_SHA"
+          for f in "$RUNNER_TEMP/yljn-web/"*.js; do node --check "$f"; done
+          cd "$RUNNER_TEMP/yljn-web"
+          zip -q -r "$RUNNER_TEMP/yljn-web.zip" .
+
+      - name: Publish immutable version and checksum
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          TAG="yljn-app-$GITHUB_SHA"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "This commit has already been published."
+            exit 0
+          fi
+          HASH=$(sha256sum "$RUNNER_TEMP/yljn-web.zip" | cut -d' ' -f1)
+          META=$(printf '{"schema":1,"version":"%s","sha256":"%s","minNative":1}' "$GITHUB_SHA" "$HASH")
+          gh release create "$TAG" "$RUNNER_TEMP/yljn-web.zip" --target "$GITHUB_SHA" --title "YL-JN App content ${GITHUB_SHA:0:7}" --notes "$META" --latest=false
