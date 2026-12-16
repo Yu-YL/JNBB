@@ -1,5 +1,4 @@
 name: Publish YL-JN App content
-
 on:
   workflow_dispatch:
   push:
@@ -10,40 +9,36 @@ on:
       - '*.js'
       - 'photo/**'
       - 'music/**'
-      - 'app-premium/**'
+      - 'app-premium-v12/**'
       - '.github/workflows/publish-app-web.yml'
-
 permissions:
   contents: write
-
 concurrency:
   group: yljn-app-content
   cancel-in-progress: false
-
 jobs:
   publish:
     runs-on: ubuntu-24.04
-
     steps:
       - uses: actions/checkout@v4
-
-      - name: Prepare App-only web bundle
+      - name: Build App-only web resources
         run: |
-          python3 app-premium/build_web.py . "$RUNNER_TEMP/yljn-web" --version "$GITHUB_SHA"
+          set -euo pipefail
+          python3 app-premium-v12/build_web.py . "$RUNNER_TEMP/yljn-web" --version "$GITHUB_SHA"
           for f in "$RUNNER_TEMP/yljn-web/"*.js; do node --check "$f"; done
-          cd "$RUNNER_TEMP/yljn-web"
-          zip -q -r "$RUNNER_TEMP/yljn-web.zip" .
-
-      - name: Publish immutable version and checksum
+          python3 app-premium-v12/make_manifest.py "$RUNNER_TEMP/yljn-web" "$RUNNER_TEMP/yljn-assets" --version "$GITHUB_SHA" > "$RUNNER_TEMP/yljn-meta.json"
+      - name: Publish verified file manifest and content
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          TAG="yljn-app-$GITHUB_SHA"
+          TAG="yljn-v12-$GITHUB_SHA"
           if gh release view "$TAG" >/dev/null 2>&1; then
-            echo "This commit has already been published."
-            exit 0
+            if [[ "$(gh release view "$TAG" --json isDraft --jq '.isDraft')" == "false" ]]; then
+              echo 'Already published'; exit 0
+            fi
+            gh release delete "$TAG" --yes
           fi
-          HASH=$(sha256sum "$RUNNER_TEMP/yljn-web.zip" | cut -d' ' -f1)
-          META=$(printf '{"schema":1,"version":"%s","sha256":"%s","minNative":1}' "$GITHUB_SHA" "$HASH")
-          gh release create "$TAG" "$RUNNER_TEMP/yljn-web.zip" --target "$GITHUB_SHA" --title "YL-JN App content ${GITHUB_SHA:0:7}" --notes "$META" --latest=false
+          gh release create "$TAG" --draft --target "$GITHUB_SHA" --title "YL-JN V1.2 content ${GITHUB_SHA:0:7}" --notes-file "$RUNNER_TEMP/yljn-meta.json" --latest=false
+          gh release upload "$TAG" "$RUNNER_TEMP/yljn-assets/"*
+          gh release edit "$TAG" --draft=false --latest=false
